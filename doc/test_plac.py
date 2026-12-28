@@ -369,6 +369,32 @@ def test_placet():
             check_script([sys.executable, PLAC_RUNNER, '-t', placet])
 '''
 
+
+def test_getargspec_varargs_only_callable_and_class():
+    class VarArgsCallable(object):
+        def __call__(*args):
+            return list(args[1:])
+
+    class VarArgsInit(object):
+        def __init__(*args):
+            args[0].received = list(args[1:])
+
+        def method(*args):
+            return list(args[1:])
+
+    spec1 = plac.getargspec(VarArgsCallable())
+    assert spec1.args == []
+    assert spec1.varargs == 'args'
+
+    spec2 = plac.getargspec(VarArgsInit)
+    assert spec2.args == []
+    assert spec2.varargs == 'args'
+
+    assert plac.call(VarArgsCallable(), ['a', 'b']) == ['a', 'b']
+    assert plac.call(VarArgsInit, ['a', 'b']).received == ['a', 'b']
+    assert plac.call(VarArgsInit().method, ['a', 'b']) == ['a', 'b']
+
+
 if __name__ == '__main__':
     n = 0
     for name, test in sorted(globals().items()):

@@ -40,16 +40,19 @@ def getargspec(callableobj):
         argspec = getfullargspec(callableobj)
     elif inspect.ismethod(callableobj):
         argspec = getfullargspec(callableobj)
-        del argspec.args[0]  # remove first argument
+        if argspec.args:
+            del argspec.args[0]  # remove first argument
     elif inspect.isclass(callableobj):
         if callableobj.__init__ is object.__init__:  # to avoid an error
             argspec = getfullargspec(lambda self: None)
         else:
             argspec = getfullargspec(callableobj.__init__)
-        del argspec.args[0]  # remove first argument
+        if argspec.args:
+            del argspec.args[0]  # remove first argument
     elif hasattr(callableobj, '__call__'):
         argspec = getfullargspec(callableobj.__call__)
-        del argspec.args[0]  # remove first argument
+        if argspec.args:
+            del argspec.args[0]  # remove first argument
     else:
         raise TypeError(_('Could not determine the signature of ') +
                         str(callableobj))
